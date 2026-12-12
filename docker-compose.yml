@@ -1,0 +1,61 @@
+x-service: &service
+  init: true
+  restart: 'on-failure:3'
+x-build: &build
+  context: .
+  dockerfile: infrastructure/docker/Dockerfile
+services:
+  api:
+    <<: *service
+    build:
+      <<: *build
+      args:
+        APP: api
+    environment:
+      NODE_ENV: ${API_NODE_ENV:-development}
+      MONGODB_URI: ${MONGODB_URI:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports: ['127.0.0.1:5000:5000']
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:5000/api/v1/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 15s
+      timeout: 5s
+  web:
+    <<: *service
+    build:
+      <<: *build
+      args:
+        APP: web
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:5000/api/v1}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ['127.0.0.1:3000:3000']
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+  worker:
+    <<: *service
+    build:
+      <<: *build
+      args:
+        APP: worker
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "const fs=require('fs');process.exit(fs.readdirSync('/proc').some(p=>{try{return /^\\d+$/.test(p)&&fs.readFileSync('/proc/'+p+'/cmdline','utf8').split(String.fromCharCode(0)).includes('dist/index.js')}catch{return false}})?0:1)",
+        ]
+      interval: 30s

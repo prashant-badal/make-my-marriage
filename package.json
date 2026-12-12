@@ -1,0 +1,28 @@
+{
+  "name": "make-my-marriage",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint e2e playwright.config.ts eslint.config.mjs packages/eslint-config/index.mjs && turbo run lint",
+    "typecheck": "tsc --noEmit && turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@mmm/eslint-config": "workspace:*",
+    "@mmm/typescript-config": "workspace:*",
+    "@playwright/test": "^1.57.0",
+    "eslint": "^9.39.2",
+    "prettier": "^3.7.4",
+    "turbo": "^2.7.2",
+    "typescript": "^5.9.3",
+    "@types/node": "^24.10.0"
+  }
+}

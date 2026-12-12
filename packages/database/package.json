@@ -1,0 +1,24 @@
+{
+  "name": "@mmm/database",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "mongoose": "^9.1.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@mmm/typescript-config": "workspace:*",
+    "@types/node": "^24.10.0",
+    "vitest": "^4.0.16"
+  },
+  "exports": {
+    "types": "./src/index.ts",
+    "default": "./dist/index.js"
+  }
+}

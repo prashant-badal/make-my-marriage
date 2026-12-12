@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@theme {
+  --color-primary: #762c40;
+  --color-primary-dark: #572032;
+  --color-background: #faf7f2;
+  --color-surface: #ffffff;
+  --color-accent: #c5a36b;
+  --color-rose-muted: #d9a7b0;
+  --color-secondary: #f4e7e9;
+  --color-success: #537a60;
+  --color-foreground: #302524;
+  --color-muted-foreground: #685a56;
+  --color-border: #e5d8cf;
+  --color-destructive: #b42318;
+  --font-display: 'Playfair Display Variable', serif;
+  --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --font-hindi: 'Noto Sans Devanagari Variable', sans-serif;
+}
+body {
+  @apply bg-background text-foreground font-sans;
+}
+:lang(hi) {
+  font-family: var(--font-hindi);
+}

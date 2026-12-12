@@ -1,0 +1,5 @@
+{
+  "extends": "@mmm/typescript-config/base.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["playwright.config.ts", "e2e/**/*.ts"]
+}

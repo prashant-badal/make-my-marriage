@@ -1,0 +1,8 @@
+{
+  "name": "@mmm/typescript-config",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {}
+}

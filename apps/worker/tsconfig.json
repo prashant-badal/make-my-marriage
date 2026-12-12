@@ -1,0 +1,5 @@
+{
+  "extends": "@mmm/typescript-config/base.json",
+  "compilerOptions": {},
+  "include": ["src", "tests"]
+}

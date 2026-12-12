@@ -1,0 +1,16 @@
+**/node_modules
+**/.env*
+**/.next
+**/.turbo
+**/dist
+**/*.tsbuildinfo
+.git
+docs
+**/*.log
+**/.npmrc
+**/.pnpm-store
+**/test-results
+**/playwright-report
+**/coverage
+**/*.pem
+**/*.key
