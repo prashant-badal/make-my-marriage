@@ -1,3 +1,140 @@
 {
-  "tagline": "Plan Together. Celebrate Together."
+  "tagline": "Plan Together. Celebrate Together.",
+  "home": {
+    "navigation": "Main navigation",
+    "nav": {
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "templates": "Wedding Templates",
+      "faq": "FAQ",
+      "preview": "Preview Status"
+    },
+    "plan": "Plan Your Wedding",
+    "demo": "Explore Demo",
+    "hero": {
+      "kicker": "The all-in-one Indian wedding planner",
+      "title": "Your Dream Wedding.",
+      "accent": "Beautifully Organized.",
+      "description": "From the first checklist to the final celebration, plan every detail, manage every expense and bring your families together in one beautiful workspace.",
+      "footnote": "Made for couples, families and every beautiful Indian wedding tradition.",
+      "photo": "Indian bride and groom smiling together in burgundy and ivory wedding attire"
+    },
+    "sample": {
+      "label": "Sample Wedding Data",
+      "wedding": "{couple}’s Wedding",
+      "progress": "{days} days to go · {done} of {total} tasks ({percent}%)",
+      "taskProgress": "Sample task completion",
+      "budget": "Budget Tracked",
+      "rsvp": "Guest RSVPs",
+      "confirmed": "{number} confirmed",
+      "invited": "{number} invited",
+      "spentOf": "spent of {amount}",
+      "remaining": "{amount} remaining ({percent}% used)"
+    },
+    "benefits": {
+      "indian": "Built for Indian Weddings",
+      "family": "Collaborate with Your Family",
+      "money": "Track Every Rupee",
+      "anywhere": "Plan Anywhere"
+    },
+    "comparison": {
+      "title": "Less Chaos. More Celebration.",
+      "description": "Give both families one place to keep track of plans, payments, guests and memories.",
+      "before": {
+        "title": "Before Make My Marriage",
+        "messages": "Scattered WhatsApp conversations",
+        "expenses": "Confusing expense records",
+        "deadlines": "Missed deadlines",
+        "guests": "Unorganized guest lists",
+        "photos": "Photos spread across different phones"
+      },
+      "after": {
+        "title": "With Make My Marriage",
+        "messages": "One shared wedding workspace",
+        "expenses": "Clear budgets and financial records",
+        "deadlines": "Assigned tasks and reminders",
+        "guests": "Event-specific guest management",
+        "photos": "One wedding gallery"
+      }
+    },
+    "features": {
+      "title": "Everything Your Wedding Needs.",
+      "description": "From the smallest responsibility to the biggest celebration, manage it all in one place.",
+      "planning": "Every Detail, Beautifully Planned.",
+      "finance": "Know Where Every Rupee Goes.",
+      "guests": "Every Guest. Every Event.",
+      "guestDescription": "Family-based RSVPs and event invites",
+      "invitation": "An Invitation Worth Remembering.",
+      "invitationDescription": "RSVP and WhatsApp sharing",
+      "vendors": "Vendors & Shopping in Sync.",
+      "vendorDescription": "See vendor milestones, payments due and shopping assignments together.",
+      "gallery": "Every Moment, Together.",
+      "galleryDescription": "Give your families one place for wedding albums and event live-stream links.",
+      "offline": "Your Wedding, Always With You.",
+      "offlineDescription": "Selected tasks, shopping lists and synced schedules can be made available offline."
+    },
+    "status": { "complete": "Completed", "inProgress": "In Progress", "pending": "Pending" },
+    "gallery": {
+      "haldi": "Haldi ceremony",
+      "mehendi": "Mehendi henna",
+      "sangeet": "Sangeet dancing",
+      "mandap": "Wedding mandap"
+    },
+    "steps": {
+      "title": "How Make My Marriage Works",
+      "workspace": {
+        "title": "Create Your Workspace",
+        "description": "Start your wedding plan with a regional template."
+      },
+      "invite": {
+        "title": "Invite Both Families",
+        "description": "Give each person Bride, Groom or Common access."
+      },
+      "celebrate": {
+        "title": "Celebrate Without Stress",
+        "description": "Follow tasks, budget and RSVPs from one workspace."
+      }
+    },
+    "templates": {
+      "title": "Regional Indian Wedding Templates",
+      "description": "Start with traditions, rituals and checklists tailored to your family’s celebration.",
+      "north-indian": {
+        "name": "North Indian Royal",
+        "events": "Roka, Haldi, Mehendi, Sangeet, Baraat and Reception"
+      },
+      "south-indian": {
+        "name": "South Indian Muhurtham",
+        "events": "Vratham, Nalangu, Kashi Yatra and Muhurtham"
+      },
+      "gujarati-marwari": {
+        "name": "Gujarati & Marwari",
+        "events": "Mandap Mahurat, Garba Night, Pheras and Vidaai"
+      }
+    },
+    "stories": {
+      "title": "Planning as a Couple, Family or Planner",
+      "disclosure": "Fictional examples of how families might use Make My Marriage.",
+      "quote1": "We’d give each side of the family its own task list and share the ceremony plan.",
+      "quote2": "I’d check the Haldi shopping list and vendor payments from my phone.",
+      "quote3": "I’d keep the budget and event RSVPs together for every celebration."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "preview": {
+        "question": "Can I start a wedding plan today?",
+        "answer": "This preview uses sample data. Account sign-in and wedding setup will be added in the next phase."
+      },
+      "family": {
+        "question": "Can both families plan together?",
+        "answer": "The planned workspace supports wedding-wide collaboration and separate access for Bride and Groom groups."
+      },
+      "languages": {
+        "question": "Will Make My Marriage support Hindi?",
+        "answer": "English and Hindi are planned for launch."
+      }
+    },
+    "start": "Start Planning Together Today.",
+    "previewNotice": "You’re viewing a preview. Sign-in and wedding setup are coming in the next phase.",
+    "footer": "Built for Indian weddings · English &"
+  }
 }

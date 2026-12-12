@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "my-mcp-server-9f049859": {
+      "url": "https://stitch.googleapis.com/mcp",
+      "type": "http"
+    }
+  }
+}

@@ -10,7 +10,10 @@ it('renders the brand and Hindi copy', () => {
       <Home />
     </QueryProvider>,
   )
-  expect(screen.getByRole('heading').textContent).toBe('Make My Marriage')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+    'Your Dream Wedding. Beautifully Organized.',
+  )
+  expect(screen.getByText('Rahul & Priya’s Wedding')).toBeTruthy()
   expect(screen.getByText(/जश्न/).lang).toBe('hi')
 })
 
