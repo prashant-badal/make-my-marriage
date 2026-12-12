@@ -1,6 +1,6 @@
 # Make My Marriage engineering guide
 
-Make My Marriage is a collaborative Indian wedding planner. The Phase 1 scaffold includes a bilingual placeholder, two infrastructure endpoints and an idle worker. Treat authentication, tenant isolation and product workflows as future work until explicitly requested.
+Make My Marriage is a collaborative Indian wedding planner. See [project status](docs/PROJECT_STATUS.md) for the current implementation, verification and next delivery slice. Treat authentication, tenant isolation and product workflows as future work until explicitly requested.
 
 ## Before editing
 
