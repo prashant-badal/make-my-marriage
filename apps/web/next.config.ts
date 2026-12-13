@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/] } },
   headers() {
     return [
       {
@@ -15,6 +16,10 @@ const config: NextConfig = {
             value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
           },
         ],
+      },
+      {
+        source: '/:path(login|create-account|account|auth/confirm)',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
     ]
   },

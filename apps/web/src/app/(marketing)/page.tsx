@@ -1,8 +1,10 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { createTranslator } from 'next-intl'
 import en from '../../../messages/en.json'
 import hi from '../../../messages/hi.json'
 import { env } from '../../config/env'
+import { BrandMark } from '../brand-mark'
 import { MobileNav } from './mobile-nav'
 import { sampleStories, sampleWedding } from './sample-wedding'
 import styles from './home.module.css'
@@ -32,18 +34,7 @@ const gallery = ['haldi', 'mehendi', 'sangeet', 'mandap'] as const
 function Brand() {
   return (
     <a className={styles.brand} href="#top">
-      <svg width="40" height="27" viewBox="0 0 48 32" fill="none" aria-hidden="true">
-        <circle cx="12" cy="8" r="2.4" fill="currentColor" />
-        <circle cx="36" cy="8" r="2.4" fill="currentColor" />
-        <path
-          d="M4 6.5C5.5 11.5 8 14 11 14m-2 13v-9c0-3 1.5-4.5 3.5-4.5s3.5 1.5 5 4l3 7.5M44 6.5C42.5 11.5 40 14 37 14m2 13v-9c0-3-1.5-4.5-3.5-4.5s-3.5 1.5-5 4l-3 7.5"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path d="m17.5 17.5 6.5-5.5 6.5 5.5" stroke="var(--color-accent)" strokeWidth="2.2" />
-        <circle cx="24" cy="12" r="1.9" fill="var(--color-accent)" />
-      </svg>
+      <BrandMark />
       <span>{env.name}</span>
     </a>
   )
@@ -67,15 +58,15 @@ export default function Home() {
             <NavLinks />
           </nav>
           <div className={styles.headerActions}>
-            <a className={styles.previewLink} href="#preview-status">
-              {t('home.nav.preview')}
-            </a>
-            <a className={styles.primary} href="#start">
+            <Link className={styles.previewLink} href="/login">
+              {t('home.nav.login')}
+            </Link>
+            <Link className={styles.primary} href="/create-account">
               {t('home.plan')}
-            </a>
+            </Link>
             <MobileNav label={t('home.navigation')}>
               <NavLinks />
-              <a href="#preview-status">{t('home.nav.preview')}</a>
+              <Link href="/login">{t('home.nav.login')}</Link>
             </MobileNav>
           </div>
         </div>
@@ -90,9 +81,9 @@ export default function Home() {
             </h1>
             <p className={styles.heroDescription}>{t('home.hero.description')}</p>
             <div className={styles.actions}>
-              <a className={styles.primary} href="#start">
+              <Link className={styles.primary} href="/create-account">
                 {t('home.plan')} <span aria-hidden="true">→</span>
-              </a>
+              </Link>
               <a className={styles.secondary} href="#demo">
                 {t('home.demo')}
               </a>
@@ -355,10 +346,10 @@ export default function Home() {
             <h2 id="start-title">{t('home.start')}</h2>
             <p>{t('tagline')}</p>
             <p lang="hi">{hindi('tagline')}</p>
-            <p id="preview-status">{t('home.previewNotice')}</p>
-            <a className={styles.secondary} href="#demo">
-              {t('home.demo')} <span aria-hidden="true">→</span>
-            </a>
+            <p>{t('home.previewNotice')}</p>
+            <Link className={styles.secondary} href="/create-account">
+              {t('home.plan')} <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
       </main>

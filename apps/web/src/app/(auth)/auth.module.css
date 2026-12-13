@@ -1,0 +1,297 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-foreground);
+}
+.page :where(a, button, input):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.header {
+  border-top: 2px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+.headerInner {
+  width: min(80rem, 100% - 2rem);
+  min-height: 4.5rem;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-primary);
+  font: 600 clamp(1rem, 3vw, 1.25rem) / 1.25 var(--font-display);
+}
+.brand svg {
+  flex: none;
+}
+.brand span {
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--color-accent);
+  color: var(--color-foreground);
+}
+.language {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.language:hover {
+  border-color: var(--color-accent);
+}
+.content {
+  flex: 1;
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  display: grid;
+  align-content: center;
+}
+.editorial,
+.panel {
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+.editorial {
+  padding-bottom: 0;
+}
+.editorialInner,
+.card {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+}
+.editorialInner {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--color-secondary);
+  padding: 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+.portrait {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.1;
+  overflow: hidden;
+  border-radius: 0.65rem;
+}
+.portrait img {
+  object-fit: cover;
+  object-position: center 25%;
+}
+.editorialTitle {
+  font: 600 1rem / 1.35 var(--font-display);
+  text-wrap: balance;
+}
+.editorialText,
+.tagline {
+  display: none;
+}
+.panel {
+  display: grid;
+  place-items: center;
+}
+.card {
+  display: grid;
+  gap: 0.9rem;
+}
+.card h1 {
+  font: 600 clamp(2rem, 5vw, 2.625rem) / 1.2 var(--font-display);
+  text-wrap: balance;
+}
+.description,
+.switch {
+  margin-top: 0.35rem;
+  color: var(--color-muted-foreground);
+}
+.notice {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-secondary);
+  color: var(--color-primary-dark);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.primary,
+.secondary,
+.methods > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.primary {
+  background: var(--color-primary);
+  color: white;
+}
+.primary:hover {
+  background: var(--color-primary-dark);
+}
+.secondary {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.secondary:disabled,
+.methods button:disabled {
+  color: var(--color-muted-foreground);
+  cursor: default;
+}
+.methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0.25rem;
+  gap: 0.25rem;
+  background: #f2e8da;
+  border-radius: 0.75rem;
+}
+.methods > * {
+  min-height: 2.5rem;
+}
+.methods span {
+  background: white;
+  color: var(--color-primary);
+}
+.fields,
+.fields label {
+  display: grid;
+}
+.fields {
+  gap: 0.8rem;
+}
+.fieldHint {
+  color: var(--color-muted-foreground);
+  font-weight: 400;
+}
+.primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.fields label {
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.625rem;
+  background: var(--color-surface);
+  color: var(--color-muted-foreground);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.switch {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  font-size: 0.875rem;
+}
+.switch a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.demoWedding {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-muted-foreground);
+}
+.demoWedding h2 {
+  color: var(--color-primary);
+  font: 600 1.5rem / 1.3 var(--font-display);
+}
+.page:lang(hi) :is(h1, h2, .editorialTitle) {
+  font-family: var(--font-hindi);
+}
+@media (min-width: 650px) {
+  .editorialInner {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .editorialTitle {
+    font-size: 1.2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+  .editorial {
+    display: grid;
+    place-items: center;
+    padding-bottom: clamp(1rem, 4vw, 2.5rem);
+    border-inline-end: 1px solid var(--color-border);
+    background: #f6efe5;
+  }
+  .editorialInner {
+    width: min(100%, 32.5rem);
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 1.25rem;
+    border: 0;
+    background: transparent;
+  }
+  .portrait {
+    aspect-ratio: 1.13;
+    border: 1px solid var(--color-accent);
+    border-radius: 50% 50% 1rem 1rem / 48% 48% 1rem 1rem;
+    background: var(--color-surface);
+  }
+  .portrait img {
+    padding: 0.45rem;
+    border-radius: inherit;
+  }
+  .caption {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1.4rem;
+    border-radius: 1rem;
+    background: var(--color-primary-dark);
+    color: white;
+  }
+  .tagline,
+  .editorialText {
+    display: block;
+  }
+  .tagline {
+    color: #f2dac1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .editorialTitle {
+    font-size: 1.5rem;
+  }
+  .editorialText {
+    font-size: 0.875rem;
+  }
+}

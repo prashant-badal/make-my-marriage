@@ -17,8 +17,14 @@ If PowerShell blocks script shims, use npm.cmd and pnpm.cmd. Open [the web app](
 Defaults work without credentials. Copy apps/api/.env.example and apps/worker/.env.example to .env in their respective directories and apps/web/.env.example to apps/web/.env.local only for overrides. Restart after changes. Keep secrets out of Git. NEXT_PUBLIC_ values are public and may be embedded at build time. Rebuild web after changing them.
 
 - API listens on PORT (5000), allows CORS_ORIGIN (http://localhost:3000) and uses LOG_LEVEL (info). Supply an exact origin without a path or trailing slash. Set MONGODB_URI only to a dedicated development Atlas database with network access configured. The API rejects a missing URI when NODE_ENV is production. An initial connection failure leaves readiness at 503 until restart. No migration or seed runs.
-- Web uses NEXT_PUBLIC_APP_NAME, NEXT_PUBLIC_APP_URL and NEXT_PUBLIC_API_URL. The placeholder requires no API calls.
+- Web uses NEXT_PUBLIC_APP_NAME, NEXT_PUBLIC_APP_URL and NEXT_PUBLIC_API_URL. The public homepage and account demo run without backend services.
 - The worker stays idle and needs only NODE_ENV and LOG_LEVEL, both defaulted. Leave Supabase settings blank. Future private server configuration includes RESEND_API_KEY, R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY.
+
+### Live account testing
+
+Use a development Supabase project with email signup and email confirmation enabled. Set its Site URL to `http://localhost:3000` and allow the redirect `http://localhost:3000/auth/confirm` (also allow `http://localhost:3000/auth/confirm?lang=hi` for Hindi signup). Keep the default confirmation email template for the browser's PKCE flow, or use a custom template that sends a signup token hash to `/auth/confirm`.
+
+In `apps/web/.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` to the project URL and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the publishable key. Restart the web app and use `http://localhost:3000` throughout the flow. Open the confirmation email in the same browser where you signed up. The built-in Supabase mail service delivers to project organization team members. The signed-in page is at `/account`. The account demo remains available without credentials. [Supabase auth testing guide](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
 ### Probes
 

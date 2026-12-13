@@ -7,7 +7,7 @@
       "howItWorks": "How It Works",
       "templates": "Wedding Templates",
       "faq": "FAQ",
-      "preview": "Preview Status"
+      "login": "Log In"
     },
     "plan": "Plan Your Wedding",
     "demo": "Explore Demo",
@@ -73,7 +73,11 @@
       "offline": "Your Wedding, Always With You.",
       "offlineDescription": "Selected tasks, shopping lists and synced schedules can be made available offline."
     },
-    "status": { "complete": "Completed", "inProgress": "In Progress", "pending": "Pending" },
+    "status": {
+      "complete": "Completed",
+      "inProgress": "In Progress",
+      "pending": "Pending"
+    },
     "gallery": {
       "haldi": "Haldi ceremony",
       "mehendi": "Mehendi henna",
@@ -122,7 +126,7 @@
       "title": "Frequently Asked Questions",
       "preview": {
         "question": "Can I start a wedding plan today?",
-        "answer": "This preview uses sample data. Account sign-in and wedding setup will be added in the next phase."
+        "answer": "This preview uses sample data. Create an account to try sign-in. Wedding setup will follow."
       },
       "family": {
         "question": "Can both families plan together?",
@@ -134,7 +138,62 @@
       }
     },
     "start": "Start Planning Together Today.",
-    "previewNotice": "You’re viewing a preview. Sign-in and wedding setup are coming in the next phase.",
+    "previewNotice": "Explore the sample wedding or create an account.",
     "footer": "Built for Indian weddings · English &"
+  },
+  "auth": {
+    "editorialTitle": "Beautiful Beginnings Deserve Beautiful Planning.",
+    "editorialText": "Every ceremony, every responsibility and every beautiful memory, together in one place.",
+    "notice": "Account preview. Use the fixed sample details below. Live sign-in, Google and email codes are unavailable in this preview.",
+    "google": "Continue with Google",
+    "methods": "Sign-in methods",
+    "password": "Password",
+    "otp": "Email OTP",
+    "fullName": "Full name",
+    "email": "Email address",
+    "tryDemo": "Continue with demo",
+    "login": {
+      "title": "Welcome back.",
+      "description": "Your beautiful wedding journey awaits.",
+      "switch": "New to Make My Marriage?",
+      "link": "Log In"
+    },
+    "register": {
+      "title": "Create your account.",
+      "description": "Start planning your wedding together.",
+      "switch": "Already have an account?",
+      "link": "Create Account"
+    },
+    "demo": {
+      "title": "You’re in the demo.",
+      "description": "You’ve reached the end of the account preview. No account, session, or wedding was created.",
+      "sample": "Sample wedding",
+      "couple": "Rahul & Priya",
+      "name": "Priya Sharma",
+      "status": "Wedding setup is coming in the next build.",
+      "explore": "Explore the sample wedding"
+    },
+    "account": {
+      "title": "You’re signed in.",
+      "description": "Your account is ready. Wedding setup will be added in the next build.",
+      "signOut": "Sign out"
+    },
+    "live": {
+      "login": "Log In",
+      "register": "Create Account",
+      "pending": "Please wait…",
+      "passwordHint": "Use at least 8 characters.",
+      "checkEmail": "Check your inbox for a confirmation link. Open it in the same browser to finish creating your account."
+    },
+    "errors": {
+      "confirmation": "This confirmation link could not be verified. Open the link in the browser where you signed up. If you already confirmed, try logging in.",
+      "signout": "We couldn’t sign you out. Please try again.",
+      "invalid": "Check the fields and try again.",
+      "weakPassword": "Use a stronger password with at least 8 characters.",
+      "unconfirmed": "Confirm your email address before logging in.",
+      "signupDenied": "We couldn’t submit your signup. Check your details or try again later.",
+      "loginDenied": "We couldn’t log you in with those details. Check your email and password.",
+      "retry": "Sign-in is temporarily unavailable or you’ve made too many attempts. Try again later."
+    }
   }
 }
