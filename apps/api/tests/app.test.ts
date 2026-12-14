@@ -3,6 +3,7 @@ import request from 'supertest'
 import { pino } from 'pino'
 import { createDatabase } from '@mmm/database'
 import { createApp } from '../src/app.js'
+import type { FamilyInvites } from '@mmm/database'
 const origin = 'http://localhost:3000'
 const client = (ready = async () => false) =>
   request(createApp({ origin, logger: pino({ level: 'silent' }), ready }))
@@ -111,4 +112,51 @@ it('keeps sensitive request and error data out of both responses and logs', asyn
   })
   expect(lines.join('')).toContain('req_test')
   expect(lines.join('')).not.toMatch(/private-|stack/)
+})
+
+it('requires the private web credential for invite continuation and scopes it to a token', async () => {
+  const token = 'a'.repeat(43)
+  const secret = 'server-only-invite-secret-for-tests'
+  const app = createApp({
+    origin,
+    logger: pino({ level: 'silent' }),
+    ready: async () => false,
+    inviteWebSecret: secret,
+    familyInvites: {
+      inspect: async (provided, forAuth) => {
+        if (provided !== token) return null
+        return forAuth
+          ? { email: 'relative@example.test', next: 'login' }
+          : {
+              bride: 'A',
+              groom: 'B',
+              group: 'bride',
+              role: 'family_member',
+              expiresAt: '2027-01-01T00:00:00.000Z',
+              accepted: false,
+            }
+      },
+    } as FamilyInvites,
+  })
+  await request(app).post('/api/v1/member-invites/continue').send({ token }).expect(404)
+  await request(app)
+    .post('/api/v1/member-invites/continue')
+    .set('X-Invite-Web-Secret', secret)
+    .send({ email: 'relative@example.test' })
+    .expect(422)
+  await request(app)
+    .post('/api/v1/member-invites/continue')
+    .set('X-Invite-Web-Secret', secret)
+    .send({ token })
+    .expect(200, { data: { email: 'relative@example.test', next: 'login' } })
+  const preview = await request(app)
+    .post('/api/v1/member-invites/preview')
+    .send({ token })
+    .expect(200)
+  expect(preview.body.data).not.toHaveProperty('email')
+  expect(preview.body.data).not.toHaveProperty('next')
+  await request(app)
+    .post('/api/v1/member-invites/preview')
+    .send({ token: 'b'.repeat(43) })
+    .expect(410)
 })

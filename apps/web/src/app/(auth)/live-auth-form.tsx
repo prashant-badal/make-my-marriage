@@ -19,10 +19,12 @@ export function LiveAuthForm({
   mode,
   locale,
   copy,
+  invitedEmail,
 }: {
   mode: AuthMode
   locale: AuthLocale
   copy: Copy
+  invitedEmail?: string | undefined
 }) {
   const [result, action, pending] = useActionState(authenticate.bind(null, mode, locale), null)
   const register = mode === 'register'
@@ -50,7 +52,15 @@ export function LiveAuthForm({
       )}
       <label>
         {copy.email}
-        <input name="email" type="email" required maxLength={254} autoComplete="email" dir="ltr" />
+        <input
+          name="email"
+          type="email"
+          required
+          maxLength={254}
+          autoComplete="email"
+          dir="ltr"
+          defaultValue={invitedEmail}
+        />
       </label>
       <div>
         <label>

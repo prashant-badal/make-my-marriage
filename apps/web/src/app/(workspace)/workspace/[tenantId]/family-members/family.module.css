@@ -1,0 +1,341 @@
+.page {
+  min-height: 100svh;
+  background: var(--color-background);
+}
+.page :focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.header {
+  border-top: 2px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.headerInner,
+.main {
+  width: min(100% - 3rem, 74rem);
+  margin-inline: auto;
+}
+.headerInner {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-primary);
+}
+.brand {
+  font: 650 1.25rem var(--font-display);
+}
+.main {
+  padding-block: 2rem 4rem;
+}
+.breadcrumb {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+}
+.breadcrumb a,
+.empty a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.4rem 1.8rem;
+}
+.heading h1,
+.empty h2,
+.dialog h2 {
+  color: var(--color-primary-dark);
+  font: 600 clamp(2rem, 4vw, 3rem) / 1.15 var(--font-display);
+}
+.page[lang='hi'] :is(.heading h1, .empty h2, .dialog h2) {
+  font-family: var(--font-hindi);
+}
+.heading p {
+  margin-top: 0.5rem;
+  color: var(--color-muted-foreground);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+.stats > div,
+.panel,
+.empty {
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+}
+.stats > div {
+  padding: 1rem 1.25rem;
+  border-top: 2px solid var(--color-accent);
+}
+.stats dt {
+  font-size: 0.83rem;
+  color: var(--color-muted-foreground);
+}
+.stats dd {
+  margin-top: 0.35rem;
+  font: 650 1.8rem / 1 var(--font-display);
+  color: var(--color-primary);
+}
+.tabs {
+  display: flex;
+  gap: 1.4rem;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.tabs button {
+  padding: 0.9rem 0.15rem;
+  border-bottom: 2px solid transparent;
+  text-align: start;
+  color: var(--color-muted-foreground);
+  font-weight: 650;
+}
+.tabs button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.tabs span {
+  display: inline-block;
+  margin-inline-start: 0.18rem;
+  border-radius: 1rem;
+  background: var(--color-secondary);
+  color: var(--color-primary-dark);
+  padding: 0.12rem 0.45rem;
+  font-size: 0.78rem;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+.filters input {
+  width: min(100%, 23rem);
+}
+.filters :is(input, select),
+.dialogFields :is(input:not([type='hidden']), select) {
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  padding: 0.55rem 0.8rem;
+  color: var(--color-foreground);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  text-align: start;
+}
+.table th {
+  text-align: start;
+}
+.table thead {
+  background: var(--color-background);
+  color: var(--color-muted-foreground);
+}
+.table :is(th, td) {
+  border-top: 1px solid var(--color-border);
+  padding: 0.85rem 0.7rem;
+}
+.table :is(th, td):first-child {
+  padding-inline-start: 1.25rem;
+}
+.table :is(th, td):last-child {
+  padding-inline-end: 1.25rem;
+}
+.person {
+  overflow-wrap: anywhere;
+}
+.person > span {
+  display: inline-block;
+  vertical-align: middle;
+}
+.person > span:last-child {
+  max-width: min(21vw, 18rem);
+}
+.person small {
+  display: block;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+.person .avatar {
+  display: inline-grid;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  place-items: center;
+  margin-inline-end: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+.badge,
+.person .status {
+  display: inline-block;
+  border-radius: 1rem;
+  padding: 0.2rem 0.62rem;
+  background: #f3eee4;
+  color: #644817;
+  font-size: 0.78rem;
+  margin-inline-end: 0.2rem;
+}
+.badge[data-group='bride'] {
+  background: var(--color-secondary);
+  color: var(--color-primary-dark);
+}
+.badge[data-group='groom'] {
+  background: #e7f1e9;
+  color: #30533d;
+}
+.person .status {
+  margin-top: 0.15rem;
+}
+.rowActions button,
+.empty button {
+  min-height: 40px;
+  margin-inline-end: 0.6rem;
+  color: var(--color-primary);
+  font-weight: 650;
+}
+.rowActions button:hover,
+.empty button:hover {
+  text-decoration: underline;
+}
+.mobileLabel {
+  display: none;
+}
+.empty {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--color-muted-foreground);
+}
+.panel .empty {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+}
+.empty h2,
+.dialog h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1.55rem;
+}
+.dialog {
+  padding: 1.5rem;
+}
+.dialog > p {
+  overflow-wrap: anywhere;
+}
+.dialogFields {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.dialogFields label {
+  display: grid;
+  gap: 0.3rem;
+}
+.dialogFields button {
+  min-height: 44px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  padding: 0.6rem 0.9rem;
+  font-weight: 650;
+}
+.dialogFields button[type='submit'] {
+  color: var(--color-surface);
+  background: var(--color-primary);
+}
+.dialogFields button:disabled {
+  opacity: 0.65;
+}
+.dialogButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+@media (max-width: 760px) {
+  .headerInner,
+  .main {
+    width: min(100% - 2rem, 74rem);
+  }
+  .main {
+    padding-block: 1.3rem 3rem;
+  }
+  .heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .stats > div {
+    padding: 0.8rem;
+  }
+  .tabs {
+    gap: 0.8rem;
+    padding-inline: 0.8rem;
+    font-size: 0.85rem;
+  }
+  .filters {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem;
+  }
+  .filters input {
+    width: 100%;
+  }
+  .table,
+  .table tbody {
+    display: block;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    padding: 0.9rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .table :is(th, td):is(:first-child, :last-child),
+  .table td {
+    border: 0;
+    padding: 0;
+  }
+  .person,
+  .rowActions {
+    grid-column: 1 / -1;
+  }
+  .person > span:last-child {
+    max-width: calc(100% - 3rem);
+  }
+  .mobileLabel {
+    display: block;
+    color: var(--color-muted-foreground);
+    font-size: 0.75rem;
+    margin-bottom: 0.15rem;
+  }
+  .rowActions:empty {
+    display: none;
+  }
+}

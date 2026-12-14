@@ -22,12 +22,21 @@ const settings = z
 
 export const authConfigured = settings.success
 
-export function supabaseWithCookies(cookieMethods: CookieMethodsServer) {
+const recoveryCookie = 'mmm-recovery'
+const recoveryLifetime = 15 * 60
+const recoveryVerifierLifetime = 60 * 60
+type AuthScope = 'account' | 'recovery'
+
+export function supabaseWithCookies(
+  cookieMethods: CookieMethodsServer,
+  scope: AuthScope = 'account',
+) {
   if (!settings.success) return null
   const app = new URL(env.app)
   return createServerClient(settings.data.url, settings.data.key, {
     cookies: cookieMethods,
     cookieOptions: {
+      ...(scope === 'recovery' && { name: recoveryCookie }),
       httpOnly: true,
       sameSite: 'lax',
       secure: app.protocol === 'https:' || !['localhost', '127.0.0.1'].includes(app.hostname),
@@ -35,13 +44,35 @@ export function supabaseWithCookies(cookieMethods: CookieMethodsServer) {
   })
 }
 
-export async function createAuthClient(writable: boolean) {
+export async function createAuthClient(writable: boolean, scope: AuthScope = 'account') {
   const store = await cookies()
-  return supabaseWithCookies({
-    getAll: () => store.getAll(),
-    setAll(updates) {
-      if (!writable) return
-      for (const { name, value, options } of updates) store.set(name, value, options)
+  return supabaseWithCookies(
+    {
+      getAll: () => store.getAll(),
+      setAll(updates) {
+        if (!writable) return
+        for (const { name, value, options } of updates) {
+          const recoveryOptions = scope === 'recovery' && options.maxAge !== 0
+          const maxAge = name.startsWith(recoveryCookie + '-')
+            ? recoveryVerifierLifetime
+            : recoveryLifetime
+          store.set(name, value, recoveryOptions ? { ...options, maxAge } : options)
+        }
+      },
     },
-  })
+    scope,
+  )
+}
+
+export async function clearRecoveryCookies() {
+  const store = await cookies()
+  for (const { name } of store.getAll()) {
+    if (
+      name === recoveryCookie ||
+      name.startsWith(recoveryCookie + '.') ||
+      name.startsWith(recoveryCookie + '-')
+    ) {
+      store.delete(name)
+    }
+  }
 }

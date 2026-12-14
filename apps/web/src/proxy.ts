@@ -16,4 +16,4 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ['/account'] }
+export const config = { matcher: ['/account', '/onboarding/create-wedding', '/workspace/:path*'] }

@@ -2,6 +2,8 @@
 
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { bootstrapAccountProfile } from '../../auth/api'
+import { accountDestination } from '../../auth/pending-invitation'
 import { authHref, authLocale, type AuthMode, type AuthResult } from '../../auth/routes'
 import { createAuthClient } from '../../auth/supabase'
 import { env } from '../../config/env'
@@ -48,7 +50,10 @@ export async function authenticate(
     if (result.error.status === 429 || (result.error.status ?? 0) >= 500) return 'retry'
     return 'denied'
   }
-  if (result.data.session) redirect(authHref('account', locale))
+  if (result.data.session) {
+    await bootstrapAccountProfile(result.data.session.access_token)
+    redirect(await accountDestination(locale, result.data.session.access_token))
+  }
   return registration ? 'checkEmail' : 'denied'
 }
 

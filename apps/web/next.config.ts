@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
-  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/] } },
+  logging: { incomingRequests: { ignore: [/^\/auth\/(?:confirm|recover|email-link)(?:\?|$)/] } },
   headers() {
     return [
       {
@@ -18,7 +18,12 @@ const config: NextConfig = {
         ],
       },
       {
-        source: '/:path(login|create-account|account|auth/confirm)',
+        source:
+          '/:path(login|create-account|account|forgot-password|resend-confirmation|reset-password|auth/confirm|auth/recover|auth/email-link|onboarding/create-wedding|family-invite)',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+      },
+      {
+        source: '/workspace/:path*',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
     ]

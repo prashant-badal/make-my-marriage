@@ -4,10 +4,43 @@ import { readEnv } from '@mmm/config'
 import { expect, it, vi } from 'vitest'
 import { apiEnv } from '../src/config/env.js'
 
-it('accepts the development example and strips unused provider variables', () => {
+it('accepts the development example with optional provider settings', () => {
   const example = parseEnv(readFileSync('.env.example', 'utf8'))
   expect(apiEnv.parse(example)).toEqual(apiEnv.parse({}))
-  expect(apiEnv.parse(example)).not.toHaveProperty('SUPABASE_URL')
+  expect(apiEnv.parse(example).SUPABASE_URL).toBe('')
+})
+it('requires a complete Supabase configuration and checks the project origin', () => {
+  const SUPABASE_URL = 'https://project.example'
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test'
+  expect(apiEnv.safeParse({ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY }).success).toBe(true)
+  expect(apiEnv.safeParse({ SUPABASE_URL }).success).toBe(false)
+  expect(apiEnv.safeParse({ SUPABASE_PUBLISHABLE_KEY }).success).toBe(false)
+  expect(
+    apiEnv.safeParse({ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: 'sb_secret_test' }).success,
+  ).toBe(false)
+  for (const url of [
+    'http://project.example',
+    'https://project.example/auth/v1',
+    'https://user@project.example',
+  ]) {
+    expect(apiEnv.safeParse({ SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY }).success).toBe(false)
+  }
+})
+it('allows an optional invite mailer and validates the sender and app origin', () => {
+  const mailer = {
+    RESEND_API_KEY: 're_test',
+    INVITE_FROM_EMAIL: 'invites@example.test',
+    INVITE_APP_URL: 'https://weddings.example.test',
+  }
+  expect(apiEnv.safeParse(mailer).success).toBe(true)
+  expect(apiEnv.safeParse({ ...mailer, INVITE_APP_URL: 'http://localhost:3000' }).success).toBe(
+    true,
+  )
+  expect(
+    apiEnv.safeParse({ ...mailer, INVITE_APP_URL: 'https://weddings.example.test/other' }).success,
+  ).toBe(false)
+  expect(apiEnv.safeParse({ ...mailer, INVITE_FROM_EMAIL: 'not an email' }).success).toBe(false)
+  expect(apiEnv.safeParse({ RESEND_API_KEY: 're_test' }).success).toBe(false)
 })
 it.each(['0', '-1', '1e3', '65536', 'abc', ''])('rejects invalid PORT %j', (PORT) => {
   expect(apiEnv.safeParse({ PORT }).success).toBe(false)

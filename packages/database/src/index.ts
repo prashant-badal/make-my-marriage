@@ -1,4 +1,14 @@
 import mongoose from 'mongoose'
+import { createAccountProfiles } from './account-profiles.js'
+import { createWeddingWorkspaces } from './wedding-workspaces.js'
+import { createFamilyInvites } from './family-invites.js'
+export type AccountProfiles = ReturnType<typeof createAccountProfiles>
+export type WeddingWorkspaces = ReturnType<typeof createWeddingWorkspaces>
+export type FamilyInvites = ReturnType<typeof createFamilyInvites>
+export type { WeddingAccess } from './wedding-workspaces.js'
+export type { FamilyRole } from './wedding-workspaces.js'
+export { familyRoles } from './wedding-workspaces.js'
+export type { StoredWedding } from './wedding-workspaces.js'
 export function createDatabase(uri: string, onError: () => void) {
   const connection = mongoose.createConnection()
   let opened = false
@@ -9,6 +19,9 @@ export function createDatabase(uri: string, onError: () => void) {
     if (opened) onError()
   })
   return {
+    profiles: createAccountProfiles(connection),
+    workspaces: createWeddingWorkspaces(connection),
+    familyInvites: createFamilyInvites(connection),
     async connect() {
       if (!uri || opened) return
       pending ??= connection

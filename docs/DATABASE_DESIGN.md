@@ -54,6 +54,8 @@ id = BSON ObjectId; s = string; i = bounded integer; L = BSON Int64; d = UTC Dat
 
 ### Access invariants
 
+Wedding workspace creation stores the venue's street address and city separately in `tenants.venue`. The owner-scoped `creationKey` and normalized request hash support retries. A partial unique index on owner and creation key preserves compatibility with records that predate the key.
+
 Fixed roles: tenant_owner, admin, family_member, task_manager, vendor. A membership can have different grants per group. The owner may see both family finances; common access requires a grant for other members. Admins delegate only within their scope and cannot exceed their own permissions. The platform administrator has MFA and limited support access, not automatic access to tenant private content. Tenant creation seeds groups, owner membership, entitlement, storage counters and three funds in one transaction.
 
 T\* denotes root tenant. A global user profile image must not point to another tenant’s private gallery object. Owner account recovery restores the same identity; no ownership reassignment.

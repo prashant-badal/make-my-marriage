@@ -3,24 +3,36 @@ import Link from 'next/link'
 import { createTranslator } from 'next-intl'
 import en from '../../../messages/en.json'
 import hi from '../../../messages/hi.json'
+import { authEmailHref } from '../../auth/email-link'
 import { authHref, type AuthLocale } from '../../auth/routes'
 import { authConfigured } from '../../auth/supabase'
+import { workspaceHref, type WeddingWorkspace } from '../../auth/workspaces'
 import { env } from '../../config/env'
 import { BrandMark } from '../brand-mark'
 import { signOut } from './actions'
 import styles from './auth.module.css'
+import { completeEmailLink } from './email-link-action'
 import { LiveAuthForm } from './live-auth-form'
+import { RecoveryForm } from './recovery-form'
 
-type Mode = 'login' | 'register' | 'demo' | 'account'
+type Mode = 'login' | 'register' | 'demo' | 'account' | 'forgot' | 'resend' | 'reset' | 'emailLink'
 
 export function AuthPreview({
   mode,
   locale,
   error,
+  passwordUpdated,
+  emailLink,
+  workspaces,
+  invitedEmail,
 }: {
   mode: Mode
   locale: AuthLocale
-  error?: 'confirmation' | 'signout'
+  error?: 'confirmation' | 'signout' | 'recovery' | 'emailBrowser'
+  passwordUpdated?: boolean
+  emailLink?: { type: 'email' | 'signup' | 'recovery'; token: string }
+  workspaces?: WeddingWorkspace[] | null
+  invitedEmail?: string | undefined
 }) {
   const t = createTranslator({ locale, messages: locale === 'hi' ? hi : en })
   const href = (page: Mode) => authHref(page, locale)
@@ -37,7 +49,12 @@ export function AuthPreview({
           </Link>
           <Link
             className={styles.language}
-            href={authHref(mode, otherLocale, error)}
+            href={
+              emailLink
+                ? authEmailHref(emailLink.type, emailLink.token, otherLocale)
+                : authHref(mode, otherLocale, error)
+            }
+            prefetch={emailLink ? false : undefined}
             hrefLang={otherLocale}
             lang={otherLocale}
           >
@@ -78,10 +95,86 @@ export function AuthPreview({
                 {t(`auth.errors.${error}`)}
               </p>
             )}
+            {passwordUpdated && (
+              <p className={styles.notice} role="status">
+                {t('auth.recovery.updated')}
+              </p>
+            )}
+
+            {mode === 'emailLink' && emailLink && (
+              <form className={styles.fields} action={completeEmailLink.bind(null, locale)}>
+                <input type="hidden" name="type" value={emailLink.type} />
+                <input type="hidden" name="token_hash" value={emailLink.token} />
+                <button type="submit" className={styles.primary}>
+                  {t(
+                    emailLink.type === 'recovery'
+                      ? 'auth.emailLink.reset'
+                      : 'auth.emailLink.confirm',
+                  )}
+                </button>
+              </form>
+            )}
+
+            {(mode === 'forgot' || mode === 'resend' || mode === 'reset') && (
+              <>
+                {authConfigured ? (
+                  <RecoveryForm
+                    mode={mode}
+                    locale={locale}
+                    copy={{
+                      email: t('auth.email'),
+                      password: t('auth.recovery.newPassword'),
+                      confirmation: t('auth.recovery.confirmPassword'),
+                      passwordHint: t('auth.live.passwordHint'),
+                      submit: t(`auth.${mode}.submit`),
+                      pending: t('auth.live.pending'),
+                      messages: {
+                        invalid: t('auth.recovery.invalidEmail'),
+                        weakPassword: t('auth.recovery.passwordRule'),
+                        mismatch: t('auth.recovery.mismatch'),
+                        expired: t('auth.errors.recovery'),
+                        retry: t('auth.recovery.retry'),
+                        sent: t(mode === 'resend' ? 'auth.resend.sent' : 'auth.forgot.sent'),
+                      },
+                    }}
+                  />
+                ) : (
+                  <p className={styles.notice}>{t('auth.recovery.unavailable')}</p>
+                )}
+                <div className={styles.recoveryLinks}>
+                  {mode === 'reset' && <Link href={href('forgot')}>{t('auth.forgot.link')}</Link>}
+                  <Link href={href('login')}>{t('auth.recovery.back')}</Link>
+                </div>
+              </>
+            )}
 
             {mode === 'account' && (
               <form action={signOut.bind(null, locale)} className={styles.fields}>
-                <button type="submit" className={styles.primary}>
+                {workspaces === null && <p role="status">{t('wedding.listUnavailable')}</p>}
+                {Boolean(workspaces?.length) && (
+                  <section aria-labelledby="saved-weddings" className={styles.fields}>
+                    <h2 id="saved-weddings">{t('wedding.saved')}</h2>
+                    <ul className={styles.fields}>
+                      {workspaces?.map((wedding) => (
+                        <li key={wedding.id}>
+                          <Link
+                            href={workspaceHref(wedding.id, locale)}
+                            className={styles.secondary}
+                          >
+                            {t('wedding.workspaceTitle', {
+                              bride: wedding.brideName,
+                              groom: wedding.groomName,
+                            })}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                <Link href={authHref('createWedding', locale)} className={styles.primary}>
+                  {t('wedding.title')}
+                </Link>
+                <button type="submit" className={styles.secondary}>
                   {t('auth.account.signOut')}
                 </button>
               </form>
@@ -121,6 +214,7 @@ export function AuthPreview({
                 )}
                 {authConfigured ? (
                   <LiveAuthForm
+                    invitedEmail={invitedEmail}
                     mode={mode}
                     locale={locale}
                     copy={{
@@ -169,6 +263,12 @@ export function AuthPreview({
                       {t('auth.password')}
                       <input type="text" value="••••••••••" readOnly autoComplete="off" />
                     </label>
+                  </div>
+                )}
+                {authConfigured && (
+                  <div className={styles.recoveryLinks}>
+                    {!register && <Link href={href('forgot')}>{t('auth.forgot.link')}</Link>}
+                    <Link href={href('resend')}>{t('auth.resend.link')}</Link>
                   </div>
                 )}
                 <Link

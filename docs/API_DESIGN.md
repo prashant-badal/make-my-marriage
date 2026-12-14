@@ -78,19 +78,32 @@ Next.js signs in via the managed auth SDK; Express accepts Authorization: Bearer
 
 | **Method / relative path**   | **Access**      | **Contract / outcome**                                                                                                  |
 |------------------------------|-----------------|-------------------------------------------------------------------------------------------------------------------------|
+| GET /auth/session            | User            | Verify the Supabase access token and return its issuer and subject without a database lookup.                           |
 | POST /auth/bootstrap         | User            | Upsert local identity from verified token; never accept platformRole from client.                                       |
 | GET /me; PATCH /me           | User            | Read/update displayName, locale; identity fields managed by auth provider.                                              |
 | GET /tenants                 | User            | List active memberships and tenant summaries.                                                                           |
-| POST /tenants                | User            | Create brideName, groomName, weddingDate, timezone, venue; seed groups, funds, owner, counters, entitlement atomically. |
+| POST /tenants                | User            | Create brideName, groomName, weddingDate, timezone, venue (name, address, city); seed groups, funds, owner, counters, entitlement atomically. |
 | GET/PATCH T                  | Member / owner  | Read authorized settings; edit allowed wedding settings; owner immutable.                                               |
 | GET T/groups; GET T/members  | Member / manage | Return visible groups and permitted member summaries.                                                                   |
 | POST T/member-invites        | Manage          | email, groupGrants; secure token; enforce delegation and member limit at acceptance.                                    |
 | POST /member-invites/accept  | User            | token; match verified email, recheck inviter, create membership once.                                                   |
+| POST /member-invites/preview | Invite token    | Return wedding names, invited group and role, expiry, and acceptance state for a valid token. |
+| POST /member-invites/continue | Web server and invite token | Resolve the invited email and auth destination for the app. Requires the private web credential. |
+| GET T/member-invites         | Owner           | List pending, unexpired invitations with their assigned grants. |
+| POST T/member-invites/{id}/resend | Owner      | Rotate the pending link, renew its seven-day expiry, and attempt email delivery. |
 | DELETE T/member-invites/{id} | Manage          | Revoke pending invitation.                                                                                              |
 | PATCH/DELETE T/members/{id}  | Manage          | Update grants or revoke membership; no owner removal or escalation.                                                     |
 | GET T/entitlement            | Owner / manage  | Plan, quotas, state and permitted usage.                                                                                |
 
 ### Permission model
+
+Listing and opening a workspace require an active app profile and either owner membership or an active family grant in that wedding. `POST /tenants` requires a UUID `Idempotency-Key`, returns 201 when created, and returns 200 with the same workspace when the same owner retries with the same validated details. Reusing the key with different details returns 409. The wedding date is exchanged as a calendar date in `YYYY-MM-DD` form.
+
+The invitation preview is read-only and omits the recipient address and registration state. The private web continuation uses the existing verified-profile registry to choose sign-in or signup. The browser keeps the invitation in an HTTP-only cookie while the recipient authenticates. After authentication, the acceptance transaction checks the confirmed email, creates the scoped membership, and marks the invitation accepted before redirecting to the workspace.
+
+The owner creates an invitation with `{email, group, role}`. Group is `bride`, `groom`, or `common`. Role is `family_member` (the default), `task_manager`, or `admin`. Creation returns the one-time token and expiry. Set `delivery=email` and optionally `locale=en|hi` to request a Resend email after persistence. The response reports `accepted`, `unconfirmed`, or `unconfigured` for email requests, and `link` for link-only requests. Acceptance checks the confirmed email, the inviter's active owner membership, the group, and member capacity, then applies the requested role to that group. The app persists the token hash. An active pending invite returns `409 INVITE_PENDING` unless the owner explicitly submits `replacePending: true`. An active member returns `409 ALREADY_MEMBER`. Invitation creation remains owner-only.
+
+The Family Members screen currently restricts roster reads and management to an active wedding owner. The roster includes active memberships, profile display names and emails, group access, roles, and join dates. Pending invitation reads include recipient emails, grants, and creation dates. Resending returns the replacement token and email delivery outcome. Revoking a pending invitation, updating a member's group and role, and removing a member return 204. Removal revokes the membership and frees its capacity in one transaction. A fresh invitation can reactivate the same membership.
 
 User = verified identity; Member = active tenant membership; Manage = scoped admin/owner with action permission; Guest = invitation session; Platform = single MFA-protected Super Admin. Member endpoints additionally require resource-specific permissions, not just membership. Owner may view both group finances. Other roles receive explicit group grants; admins cannot delegate more than they possess. Vendors are limited to assigned services. Platform admin has no automatic private data access.
 

@@ -26,6 +26,38 @@ Use a development Supabase project with email signup and email confirmation enab
 
 In `apps/web/.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` to the project URL and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the publishable key. Restart the web app and use `http://localhost:3000` throughout the flow. Open the confirmation email in the same browser where you signed up. The built-in Supabase mail service delivers to project organization team members. The signed-in page is at `/account`. The account demo remains available without credentials. [Supabase auth testing guide](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
+For **Forgot password**, also allow `http://localhost:3000/auth/recover` and `http://localhost:3000/auth/recover?lang=hi` in Supabase **Authentication → URL Configuration**. The default reset email uses the browser's PKCE flow. Open the newest reset link in the requesting browser, save a new password, and sign in with it. A custom reset template can instead send a recovery token hash to `/auth/recover`.
+
+For **Resend confirmation email**, use a signup address whose email has yet to be confirmed. The resend uses the existing `/auth/confirm` redirects. Open the newest link in the browser that requested it. For each test, use an address allowed by the project's email provider. [Supabase password auth](https://supabase.com/docs/guides/auth/passwords)
+
+### Email links that work across browsers
+
+Supabase locks auth email templates on newer Free projects that use its built-in sender. Configure a working custom SMTP provider in **Authentication → Emails → SMTP Settings** before editing the templates on an affected project. The default email links remain available for same-browser testing with the redirect URLs above. [Supabase Free-tier template policy](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)
+
+The default Supabase links need the browser that requested them. Some email clients also open links to scan them before delivery. To support opening mail in a different browser and avoid consuming a link on its first page visit, use the following links in the development project's Supabase **Authentication → Email Templates**. Keep the Site URL set to `http://localhost:3000`. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates#email-prefetching)
+
+**Confirm signup** (including confirmation resend)
+
+```html
+<a
+  href="{{ .SiteURL }}/auth/email-link?type=signup&amp;token_hash={{ .TokenHash }}&amp;redirect_to={{ .RedirectTo }}"
+  >Confirm your Make My Marriage email</a
+>
+```
+
+**Reset password**
+
+```html
+<a
+  href="{{ .SiteURL }}/auth/email-link?type=recovery&amp;token_hash={{ .TokenHash }}&amp;redirect_to={{ .RedirectTo }}"
+  >Reset your Make My Marriage password</a
+>
+```
+
+Request a fresh email after saving the templates. The link opens a page with a button. The application verifies the link when you press the button. It reads the language from the matching callback URL in `redirect_to` and uses its own routes for navigation.
+
+Run `pnpm exec playwright test --config e2e/recovery.config.ts` to test a Hindi reset link in a fresh browser context against a local mock provider. Stop any running development server for this checkout first so the test can start its own Next.js instance.
+
 ### Probes
 
 ```sh
@@ -33,7 +65,42 @@ curl.exe -i http://localhost:5000/api/v1/health
 curl.exe -i http://localhost:5000/api/v1/ready
 ```
 
-Use curl on Unix. Liveness returns 200 and `{"data":{"status":"ok"}}`. Readiness returns 200 and `{"data":{"status":"ready"}}` only after a MongoDB ping. Missing or unreachable MongoDB returns 503 with `{"error":{"code":"SERVICE_UNAVAILABLE","message":"Database unavailable","requestId":"..."}}`. Responses carry X-Request-Id. These are the only API endpoints.
+Use curl on Unix. Liveness returns 200 and `{"data":{"status":"ok"}}`. Readiness returns 200 and `{"data":{"status":"ready"}}` only after a MongoDB ping. Missing or unreachable MongoDB returns 503 with `{"error":{"code":"SERVICE_UNAVAILABLE","message":"Database unavailable","requestId":"..."}}`. API responses carry X-Request-Id.
+
+### Test API identity locally
+
+1. In `apps/api/.env`, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the same development project values used in `apps/web/.env.local`. Keep `NODE_ENV=development` and leave `MONGODB_URI` blank for this test.
+2. Start the native API and web apps. The web app uses `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api/v1`) to reach Express.
+3. Sign in at `http://localhost:3000/login`, then open `http://localhost:3000/auth/session`. A successful verification shows `{"data":{"status":"verified"}}`. After signing out, the same URL returns HTTP 401.
+
+Express verifies the bearer at `GET /api/v1/auth/session`. Missing, invalid, or expired access tokens return 401. If session verification is unavailable, the endpoint returns 503. This check works while database readiness is 503.
+
+### Connect a development MongoDB database
+
+1. Create a Free cluster in a development MongoDB Atlas project. Add your current public IP to the project's IP access list and create a database user with `readWrite` on `make_my_marriage_dev`. [Atlas connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
+2. Choose **Connect → Drivers → Node.js**. In the cluster's URI, replace the password placeholder, URL-encode reserved characters in the password, and put `/make_my_marriage_dev` before the query string. Keep the generated query options.
+3. Set `MONGODB_URI` in the ignored `apps/api/.env` file. Keep the existing Supabase settings there. Restart the API and open `http://localhost:5000/api/v1/ready`. Expect HTTP 200 with `{"data":{"status":"ready"}}`.
+4. With the updated web app and API running, sign in at `http://localhost:3000/login` and open `http://localhost:3000/auth/profile`. Sign out and back in to verify the profile has the same `id`. If the database was unavailable during sign-in, sign in again after readiness returns.
+
+Express creates the `users` indexes on first profile access. `POST /api/v1/auth/bootstrap` creates or resolves a profile from the verified Supabase identity. `GET /api/v1/me` reads that profile. Profile responses are private and omit platform roles.
+
+### Save and reopen a wedding locally
+
+With Atlas readiness returning HTTP 200, sign in and choose **Create your wedding** on the account page. Fill the details or choose **Use sample details**, open the review, and select **Create wedding**. The resulting workspace displays the saved date, time zone, and venue. Use **Back to account** to find it under **Saved weddings**. The same link should be available after signing out and back in.
+
+For the family access slice, open a workspace as its owner. Enter the recipient’s email, select **Bride**, **Groom**, or **Common**, and choose **Create invitation link**. Copy the link into a second browser profile on the same computer for a localhost test. In that profile, sign in with the confirmed invited email, then open the full link and select **Accept invitation**. The link is valid for seven days. The app generates a link for the owner to share.
+
+Recipients can review the wedding, role, and group before selecting **Accept invitation**. The app opens sign-in for a known account or prefilled signup for a new recipient. Confirm the email in the same browser so the app can complete acceptance and open the wedding. If confirmation opens in a different browser, use the original invitation link there.
+
+Set the same random server-only `INVITE_WEB_SECRET` of at least 32 characters in `apps/api/.env` and `apps/web/.env.local`. This lets the web server resolve the invited email and authentication destination for a valid token. Restart both services after configuring it.
+
+### Enable family invitation email
+
+1. Verify a sending domain in Resend and create a sending API key. Use a sender address on that domain. [Resend domain setup](https://resend.com/docs/dashboard/domains/introduction)
+2. In the ignored `apps/api/.env`, set `RESEND_API_KEY`, `INVITE_FROM_EMAIL`, and `INVITE_APP_URL`. Use the web app's public HTTPS origin for recipients on other devices. Use `http://localhost:3000` for a test on the computer running the app.
+3. Leave click tracking off for the sending domain so the invitation opens directly. Restart Express, open **Invite a family member** in the owner workspace, and choose **Send email invitation**. The message follows the current English or Hindi interface. A queued message was accepted by Resend. The copyable link remains available if the send cannot be confirmed. [Resend click tracking](https://resend.com/blog/open-and-click-tracking)
+
+For an inbox test before verifying a domain, Resend allows `onboarding@resend.dev` to send to the email address on your Resend account. The invite recipient must still sign in to Make My Marriage with that confirmed address. [Resend test sender limits](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)
 
 ## Checks
 

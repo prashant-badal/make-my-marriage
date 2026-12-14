@@ -3,15 +3,36 @@ import express, { type ErrorRequestHandler } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import type { Logger } from 'pino'
-import type { Failure, Probe } from '@mmm/contracts'
+import type { Failure, Probe, VerifiedSession } from '@mmm/contracts'
+import type { AccountProfiles, FamilyInvites, WeddingWorkspaces } from '@mmm/database'
 import { AppError, publicError } from './errors/app-error.js'
+import { createSessionVerifier } from './auth/session.js'
+import { initialProfile, profileResponse, queryProfile } from './auth/profile.js'
+import { weddingRoutes } from './wedding/routes.js'
+import type { makeInviteMailer } from './wedding/invite-email.js'
 
 interface Options {
   origin: string
   logger: Logger
   ready: () => Promise<boolean>
+  supabase?: { url: string; publishableKey: string } | undefined
+  profiles?: AccountProfiles
+  workspaces?: WeddingWorkspaces
+  familyInvites?: FamilyInvites
+  inviteMailer?: ReturnType<typeof makeInviteMailer> | undefined
+  inviteWebSecret?: string
 }
-export function createApp({ origin, logger, ready }: Options) {
+export function createApp({
+  origin,
+  logger,
+  ready,
+  supabase,
+  profiles,
+  workspaces,
+  familyInvites,
+  inviteMailer,
+  inviteWebSecret,
+}: Options) {
   const app = express()
   app.disable('x-powered-by')
   app.use((req, res, next) => {
@@ -29,6 +50,34 @@ export function createApp({ origin, logger, ready }: Options) {
     express.json({ limit: '256kb' }),
   )
   const routes = express.Router()
+  const verifySession = createSessionVerifier(supabase)
+  routes.use(
+    weddingRoutes(
+      verifySession,
+      profiles,
+      workspaces,
+      familyInvites,
+      inviteMailer,
+      inviteWebSecret,
+    ),
+  )
+  routes.get('/auth/session', async (req, res) => {
+    const { issuer, subject } = await verifySession(req.get('Authorization'))
+    res.json({ data: { issuer, subject } } satisfies VerifiedSession)
+  })
+  routes.post('/auth/bootstrap', async (req, res) => {
+    const identity = await verifySession(req.get('Authorization'))
+    const initial = initialProfile(identity.user)
+    const profile = await queryProfile(profiles && (() => profiles.bootstrap(identity, initial)))
+    if (!profile) throw new AppError(403, 'FORBIDDEN', 'Account is disabled')
+    res.json(profileResponse(profile))
+  })
+  routes.get('/me', async (req, res) => {
+    const identity = await verifySession(req.get('Authorization'))
+    const profile = await queryProfile(profiles && (() => profiles.find(identity)))
+    if (!profile) throw new AppError(404, 'NOT_FOUND', 'Account profile not found')
+    res.json(profileResponse(profile))
+  })
   routes.get('/health', (_req, res) => {
     res.json({ data: { status: 'ok' } } satisfies Probe)
   })
@@ -43,6 +92,7 @@ export function createApp({ origin, logger, ready }: Options) {
   const handleError: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) return next(err)
     const { status, code, message } = publicError(err)
+    if (code === 'UNAUTHENTICATED') res.set('WWW-Authenticate', 'Bearer')
     const requestId = String(res.getHeader('X-Request-Id'))
     if (status === 500) logger.error({ requestId, code }, 'Unexpected error')
     res.status(status).json({ error: { code, message, requestId } } satisfies Failure)

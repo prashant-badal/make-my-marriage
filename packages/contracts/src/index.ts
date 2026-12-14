@@ -11,6 +11,8 @@ export type ErrorCode =
   | 'IDEMPOTENCY_CONFLICT'
   | 'QUOTA_EXCEEDED'
   | 'INVITE_EXPIRED'
+  | 'INVITE_PENDING'
+  | 'ALREADY_MEMBER'
   | 'PAYLOAD_TOO_LARGE'
   | 'VALIDATION_FAILED'
   | 'PRECONDITION_REQUIRED'
@@ -27,3 +29,23 @@ export interface Failure {
 }
 export type ValidationFailure = Failure & { error: { code: 'VALIDATION_FAILED' } }
 export type Probe = Success<{ status: 'ok' | 'ready' }>
+export type VerifiedSession = Success<{ issuer: string; subject: string }>
+export type AccountProfile = Success<{
+  id: string
+  email: string
+  displayName: string
+  locale: 'en' | 'hi'
+  version: number
+}>
+export interface WeddingDetails {
+  brideName: string
+  groomName: string
+  weddingDate: string
+  timezone: string
+  venue: { name: string; address: string; city: string }
+}
+export interface WeddingWorkspace extends WeddingDetails {
+  id: string
+  access: 'owner' | 'bride' | 'groom' | 'common'
+  role?: 'family_member' | 'task_manager' | 'admin'
+}
