@@ -9,7 +9,7 @@
     "api": {
       "root": "apps/api",
       "framework": "express",
-      "entrypoint": "src/server.ts",
+      "entrypoint": "app.mjs",
       "buildCommand": "pnpm --filter @mmm/api... run build"
     }
   },
