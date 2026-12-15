@@ -1,1 +1,1 @@
-import './dist/runtime/server.js'
+import './dist/runtime/server.cjs'

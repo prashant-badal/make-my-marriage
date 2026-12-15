@@ -10,7 +10,7 @@
       "root": "apps/api",
       "framework": "express",
       "entrypoint": "index.js",
-      "buildCommand": "pnpm --filter @mmm/api^... run build && pnpm exec tsc -p tsconfig.build.json --outDir dist/runtime && node build-vercel.mjs"
+      "buildCommand": "pnpm --filter @mmm/api^... run build && pnpm exec tsc -p tsconfig.build.json --noEmit && node build-vercel.mjs"
     }
   },
   "rewrites": [
