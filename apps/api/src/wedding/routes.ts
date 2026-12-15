@@ -1,13 +1,14 @@
 import { timingSafeEqual } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
-import type { Success, WeddingWorkspace } from '@mmm/contracts'
+import type { Success, WeddingEvent, WeddingSchedule, WeddingWorkspace } from '@mmm/contracts'
 import type {
   AccountProfiles,
   FamilyInvites,
   FamilyRole,
   StoredWedding,
   WeddingAccess,
+  WeddingEvents,
   WeddingWorkspaces,
 } from '@mmm/database'
 import { familyRoles } from '@mmm/database'
@@ -55,6 +56,7 @@ export function weddingRoutes(
   invites?: FamilyInvites,
   mailer?: ReturnType<typeof makeInviteMailer>,
   inviteWebSecret = '',
+  events?: WeddingEvents,
 ) {
   const routes = Router()
   async function activeAccount(authorization: string | undefined) {
@@ -111,6 +113,68 @@ export function weddingRoutes(
   const email = z.string().trim().toLowerCase().max(254).pipe(z.email())
   const group = z.enum(['bride', 'groom', 'common'])
   const role = z.enum(familyRoles)
+  const eventPath = '/tenants/:tenantId/events'
+  const eventInput = z.object({
+    name: text,
+    date: z.iso.date(),
+    time: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+    venue: text,
+    group,
+    templateKey: z.enum(['haldi', 'mehendi', 'sangeet', 'ceremony', 'reception']).optional(),
+  })
+  const runEvents = <T>(operation: (store: WeddingEvents) => Promise<T>) =>
+    queryProfile(events && (() => operation(events)), 'Wedding events unavailable')
+
+  routes.get(eventPath, async (req, res) => {
+    const { id: userId } = await activeAccount(req.get('Authorization'))
+    const id = workspaceId.safeParse(req.params.tenantId)
+    if (!id.success) throw missing()
+    const data = await runEvents((store) => store.list(userId, id.data))
+    if (!data) throw missing()
+    res.json({ data } satisfies Success<WeddingSchedule>)
+  })
+  for (const method of ['post', 'patch'] as const) {
+    routes[method](method === 'post' ? eventPath : eventPath + '/:eventId', async (req, res) => {
+      const { id: userId } = await activeAccount(req.get('Authorization'))
+      const id = workspaceId.safeParse(req.params.tenantId)
+      if (!id.success) throw missing()
+      const input = eventInput.safeParse(req.body)
+      if (!input.success) throw new AppError(422, 'VALIDATION_FAILED', 'Invalid event details')
+      const key = z.uuid().safeParse(req.get('Idempotency-Key'))
+      const eventId = workspaceId.safeParse(req.params.eventId)
+      const version = Number(req.get('If-Match')?.match(/^"([1-9]\d*)"$/)?.[1])
+      if (method === 'post' && !key.success)
+        throw new AppError(400, 'INVALID_REQUEST', 'A valid idempotency key is required')
+      if (method === 'patch' && !eventId.success) throw missing()
+      if (method === 'patch' && !Number.isSafeInteger(version))
+        throw new AppError(428, 'PRECONDITION_REQUIRED', 'A valid event version is required')
+      const operation =
+        method === 'post' && key.success
+          ? { key: key.data.toLowerCase() }
+          : eventId.success
+            ? { eventId: eventId.data, version }
+            : null
+      if (!operation) throw missing()
+      const result = await runEvents((store) => store.save(userId, id.data, input.data, operation))
+      if (result.status === 'missing') throw missing()
+      if (result.status === 'invalid')
+        throw new AppError(422, 'VALIDATION_FAILED', 'Invalid group or local event time')
+      if (result.status === 'stale')
+        throw new AppError(409, 'VERSION_CONFLICT', 'Event has changed')
+      if (result.status === 'conflict')
+        throw new AppError(
+          409,
+          'IDEMPOTENCY_CONFLICT',
+          'The request key was used for different details',
+        )
+      res
+        .set('ETag', '"' + result.event.version + '"')
+        .status(result.status === 'created' ? 201 : 200)
+        .json({
+          data: result.event,
+        } satisfies Success<WeddingEvent>)
+    })
+  }
   const inviteInput = z.object({
     email,
     group,

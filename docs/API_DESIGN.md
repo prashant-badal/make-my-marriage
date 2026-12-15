@@ -127,6 +127,13 @@ Events, task workflows and multi-assignee responsibilities. All routes below are
 | GET/POST /tasks/{id}/extensions           | Member / assignee  | List; proposedDueAt, reason; one pending extension.                                                   |
 | POST /tasks/{id}/extensions/{id}/decision | Manage             | approve/reject, reason; update task dueAt transactionally.                                            |
 
+### Wedding Events first release
+
+- `GET T/events` returns the time zone, allowed groups, write access, and events in start order. The owner sees events across the wedding. Family accounts see events only in groups assigned to their active membership.
+- `POST T/events` accepts `{ name, date, time, venue, group, templateKey? }` and requires a UUID `Idempotency-Key`. A retry with the same details returns the existing event. Reusing the key with different details returns 409.
+- `PATCH T/events/{id}` accepts the same fields and requires an `If-Match` header with the quoted event version. A stale version returns 409. Successful writes return the event and its updated version as an ETag.
+- Only the owner can write events in this release. The date and time fields represent the wedding's local time. The response includes the equivalent UTC `startAt`. New events are private and planned, and use the start instant as their end until support for duration is added.
+
 ### Create task example
 
 ```text

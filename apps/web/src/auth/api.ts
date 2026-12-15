@@ -11,7 +11,7 @@ export async function fetchAccountApi(
     | '/tenants'
     | `/tenants/${string}`,
   token: string | undefined,
-  request?: { body?: string; key?: string; method?: 'PATCH' | 'DELETE' },
+  request?: { body?: string; key?: string; method?: 'PATCH' | 'DELETE'; version?: number },
 ) {
   const api = new URL(env.api)
   if (api.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(api.hostname)) return null
@@ -30,6 +30,7 @@ export async function fetchAccountApi(
         ...(inviteSecret && { 'X-Invite-Web-Secret': inviteSecret }),
         ...(request?.body && { 'Content-Type': 'application/json' }),
         ...(request?.key && { 'Idempotency-Key': request.key }),
+        ...(request?.version !== undefined && { 'If-Match': '"' + request.version + '"' }),
       },
       cache: 'no-store',
       redirect: 'error',

@@ -11,6 +11,7 @@ import { workspaceHref, workspaceId, workspaceSchema } from '../../../../auth/wo
 import styles from '../../../(onboarding)/onboarding/create-wedding/wedding.module.css'
 import { WorkspaceInvite } from '../../workspace-invite'
 import { familyHref } from '../../../../auth/family'
+import { eventsHref } from '../../../../auth/events'
 
 export default async function Page({
   params,
@@ -86,6 +87,9 @@ export default async function Page({
                   </dd>
                 </div>
               </dl>
+              <Link href={eventsHref(wedding.id, locale)} className={styles.secondary}>
+                {t('events.title')}
+              </Link>
               {wedding.access === 'owner' ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <WorkspaceInvite wedding={wedding} locale={locale} />

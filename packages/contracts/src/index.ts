@@ -49,3 +49,22 @@ export interface WeddingWorkspace extends WeddingDetails {
   access: 'owner' | 'bride' | 'groom' | 'common'
   role?: 'family_member' | 'task_manager' | 'admin'
 }
+
+export interface WeddingEvent {
+  id: string
+  name: string
+  date: string
+  time: string
+  startAt: string
+  venue: string
+  group: Exclude<WeddingWorkspace['access'], 'owner'>
+  templateKey?: 'haldi' | 'mehendi' | 'sangeet' | 'ceremony' | 'reception'
+  version: number
+}
+
+export interface WeddingSchedule {
+  canManage: boolean
+  timezone: string
+  groups: WeddingEvent['group'][]
+  events: WeddingEvent[]
+}

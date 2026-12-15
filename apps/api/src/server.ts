@@ -15,6 +15,7 @@ const server = createApp({
   profiles: db.profiles,
   workspaces: db.workspaces,
   familyInvites: db.familyInvites,
+  events: db.events,
   inviteWebSecret: env.INVITE_WEB_SECRET,
   inviteMailer: env.RESEND_API_KEY
     ? makeInviteMailer({

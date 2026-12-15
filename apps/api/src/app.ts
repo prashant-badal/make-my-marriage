@@ -4,7 +4,12 @@ import cors from 'cors'
 import helmet from 'helmet'
 import type { Logger } from 'pino'
 import type { Failure, Probe, VerifiedSession } from '@mmm/contracts'
-import type { AccountProfiles, FamilyInvites, WeddingWorkspaces } from '@mmm/database'
+import type {
+  AccountProfiles,
+  FamilyInvites,
+  WeddingEvents,
+  WeddingWorkspaces,
+} from '@mmm/database'
 import { AppError, publicError } from './errors/app-error.js'
 import { createSessionVerifier } from './auth/session.js'
 import { initialProfile, profileResponse, queryProfile } from './auth/profile.js'
@@ -19,6 +24,7 @@ interface Options {
   profiles?: AccountProfiles
   workspaces?: WeddingWorkspaces
   familyInvites?: FamilyInvites
+  events?: WeddingEvents
   inviteMailer?: ReturnType<typeof makeInviteMailer> | undefined
   inviteWebSecret?: string
 }
@@ -30,6 +36,7 @@ export function createApp({
   profiles,
   workspaces,
   familyInvites,
+  events,
   inviteMailer,
   inviteWebSecret,
 }: Options) {
@@ -59,6 +66,7 @@ export function createApp({
       familyInvites,
       inviteMailer,
       inviteWebSecret,
+      events,
     ),
   )
   routes.get('/auth/session', async (req, res) => {

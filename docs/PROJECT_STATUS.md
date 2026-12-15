@@ -1,6 +1,6 @@
 # Make My Marriage project status
 
-Last updated 14 December 2026.
+Last updated 15 December 2026.
 
 Use this file as the project handoff. Update the current status after each meaningful change and add a dated entry when a milestone changes. Record what shipped, what was verified, and any open decisions or blockers.
 
@@ -19,6 +19,8 @@ The signed-in account page links to **Create your wedding** at `/onboarding/crea
 Owners can open the Stitch-based **Invite a family member** modal and choose Member, Manager, or Admin within the Bride, Groom, or Common group. Resend delivery and copyable links are available. The centered confirmation shows the actual recipient, group, and role after Resend accepts the email. A pending invitation requires explicit resending, and existing members are flagged before a send. The invited user signs in with the matching confirmed email and explicitly accepts. On acceptance, the selected role is stored in that group and the wedding appears under **Saved weddings**. See [invite email setup](../README.md#enable-family-invitation-email).
 
 Wedding owners can open **Family Members** from their workspace. The Stitch-based desktop and mobile screen uses live membership data and includes group totals, name and email search, group filtering, and a pending invitations tab in English and Hindi. Owners can invite, resend or cancel an invitation, change a family member's role and group, and remove access. A fresh invitation can restore a removed member with the new group and role.
+
+**Wedding Events** adds a dated schedule with group filters and a bilingual, responsive Stitch-based editor. Owners can create and edit private events from a ceremony template or enter a custom name. The editor uses the wedding time zone. Family members see events only in their active groups.
 
 The web, API, and worker scaffold is in place. The API exposes liveness and database readiness probes. The worker starts idle. The homepage, web account flow, wedding preview, and Express identity check run without MongoDB. The web session check forwards the Supabase access token to Express on the server. Express checks the issuer, audience, and expiry and delegates signature verification to the configured Supabase Auth project.
 
@@ -39,13 +41,19 @@ Successful sign-in and signup confirmation now attempt to create or resolve the 
 | Wedding persistence and workspace selection | Implemented | An active owner can create and reopen a wedding. Creation seeds the required records in one transaction and duplicate requests with the same key reuse the workspace. |
 | Family access | Implemented | Owners send or share a seven-day link with a verified email recipient and assign one family group. Hosted inbox testing remains open. |
 | Family Members | Implemented | Owners can view and filter members and pending invitations, manage grants, and revoke access. Scoped delegation to admins remains a later permissions slice. |
-| Planning dashboard | Planned | Families can create events, assign tasks, and track progress. Approvals and shopping follow. |
+| Wedding Events | Implemented | A saved private schedule with ceremony presets, custom events, a group filter, and owner-only editing. |
+| Planning dashboard | Planned | Show the wedding countdown, upcoming events, and planning progress. Tasks, approvals, and shopping follow. |
 | Guests, invitations, and RSVP | Planned | Guests can open a personalized link and respond for their invited events. |
 | Budget, expenses, and vendors | Planned | Families can track spending, vendor dues, and reimbursements. |
 | Guest-facing wedding website | Planned | Couples can share a wedding site. Galleries and external streams follow. |
 | Reminders and offline workflows | Planned | Add notifications and selected offline capabilities in separate slices. |
 
 ## Verification and open items
+
+- Wedding Events API checks passed against isolated MongoDB and mock Supabase. Verified tenant and group isolation, owner-only writes, duplicate create retries, and stale edit rejection. Time zone tests cover a local date crossing midnight UTC and ambiguous or skipped times during clock changes.
+- The Wedding Events browser walkthrough passed at desktop and mobile widths. Verified the read-only member empty state, ceremony prefill, missing-date feedback, custom events, edits, persistence after reload, chronological grouping, filters, Hindi, and group-scoped visibility.
+- The web and API builds and type checks passed, along with lint on changed code, 48 API tests, 54 web tests across runs, five database tests, and all seven browser regression checks on the production web build. The two homepage unit tests passed on an isolated retry after a Vitest worker startup timeout.
+- The local web app returned 200 for login and the Events route returned 401 for a signed-out request. The direct Atlas check resolved the cluster DNS records and received a TLS alert during connection. API readiness returned 503, so live workspace verification remains open.
 
 - The Family Members screen passed isolated Chromium checks at 1440 px and 390 px using Express, MongoDB, and mock Supabase. Verified roster search, role and group changes, replacement and revocation of invitation links, member removal, rejoining with the same membership, owner protection, and cross-wedding rejection. All 54 web, 48 API, and 3 database tests passed, along with the web and API builds and lint on the changed code. The browser test used the copyable-link fallback. An inbox test for Resend remains open.
 
@@ -98,8 +106,11 @@ Successful sign-in and signup confirmation now attempt to create or resolve the 
 
 ## Milestones
 
+- 15 December 2026 — Deployed dev commit `a65ece5` to make-my-marriage-tdm2-peach.vercel.app with Next.js and Express in one Vercel project. Both original services built locally on Node 24. The deployed API uses a dedicated entry point and esbuild bundle to include workspace dependencies. Production checks returned 200 for /, /login and /api/v1/health. Repeated /api/v1/ready checks returned 503 and logs confirmed a MongoDB connection failure. Verify the production Atlas URI, credentials and network access before testing account bootstrap and invitations. Hosted authentication remains unverified. Both Vercel projects currently build from dev.
+
 | Date | Update |
 | --- | --- |
+| 15 December 2026 | Added the Stitch Wedding Events schedule and editor with group-scoped reads and owner-only writes. |
 | 14 December 2026 | Added invitation previews and automatic acceptance after login or signup confirmation. |
 | 14 December 2026 | Added the Stitch-based Family Members screen with invitation and membership management for wedding owners. |
 | 13 December 2026 | Matched the revised Stitch invitation and confirmation layouts, added scoped role selection, and handled pending invitations and existing members separately. |

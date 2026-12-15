@@ -81,21 +81,38 @@ export function createWeddingWorkspaces(connection: Connection) {
     ])
     const byGroup = new Map(activeGroups.map((group) => [group._id.toHexString(), group]))
     return weddings.flatMap(
-      (wedding): { wedding: StoredWedding; access: WeddingAccess; role?: FamilyRole }[] => {
+      (
+        wedding,
+      ): {
+        wedding: StoredWedding
+        access: WeddingAccess
+        role?: FamilyRole
+        groupIds: Types.ObjectId[]
+      }[] => {
         const member = byTenant.get(wedding._id.toHexString())
         if (!member) return []
         if (
           wedding.ownerUserId.equals(userId) &&
           member.groupGrants.some((grant) => grant.role === 'tenant_owner')
         )
-          return [{ wedding, access: 'owner' }]
-        const scope = member.groupGrants.flatMap((grant) => {
+          return [{ wedding, access: 'owner', groupIds: [] }]
+        const scopes = member.groupGrants.flatMap((grant) => {
           const group = byGroup.get(grant.groupId.toHexString())
           if (!isFamilyRole(grant.role) || !group?.tenantId.equals(wedding._id)) return []
           const side = groups.find(({ key }) => key === group.key)
-          return side ? [{ access: side.key, role: grant.role }] : []
-        })[0]
-        return scope ? [{ wedding, ...scope }] : []
+          return side ? [{ access: side.key, role: grant.role, groupId: grant.groupId }] : []
+        })
+        const scope = scopes[0]
+        return scope
+          ? [
+              {
+                wedding,
+                access: scope.access,
+                role: scope.role,
+                groupIds: scopes.map(({ groupId }) => groupId),
+              },
+            ]
+          : []
       },
     )
   }
